@@ -1,0 +1,119 @@
+"""
+ListingAI GraphQL Schema
+Defines the API contract for the Amazon Listing Optimizer Agent.
+Validated via WunderGraph Cosmo federation tooling.
+"""
+
+type Query {
+  """Get the service health status."""
+  health: HealthStatus!
+
+  """Fetch a completed or in-progress optimization run by ID."""
+  run(runId: ID!): Run
+}
+
+type Mutation {
+  """Start a new listing optimization run for an Amazon product URL."""
+  startRun(input: StartRunInput!): StartRunResult!
+}
+
+type Subscription {
+  """Stream real-time events for an active optimization run."""
+  runEvents(runId: ID!): RunEvent!
+}
+
+input StartRunInput {
+  """A valid Amazon product URL (must contain 'amazon' in the domain)."""
+  productUrl: String!
+}
+
+type StartRunResult {
+  """Unique identifier for the optimization run."""
+  runId: ID!
+  """Current status: started, running, completed, or failed."""
+  status: String!
+}
+
+type HealthStatus {
+  status: String!
+  service: String!
+}
+
+type Run {
+  runId: ID!
+  status: String!
+  sourceListing: SourceListing
+  improvedListing: ImprovedListing
+  acceptedCompetitors: [Competitor!]!
+  rejectedCompetitors: [Competitor!]!
+  report: ChangeReport
+  citedMd: String
+}
+
+type SourceListing {
+  """The original product title from the Amazon listing."""
+  title: String!
+  """Up to 5 bullet point features from the listing."""
+  bullets: [String!]!
+  """Brand name of the product."""
+  brand: String!
+  """Listed price if available."""
+  price: String!
+  """Product category or breadcrumb path."""
+  category: String!
+  """Short product description."""
+  description: String!
+}
+
+type ImprovedListing {
+  """AI-optimized product title (Amazon compliant, under 200 chars)."""
+  title: String!
+  """5 AI-optimized bullet points with bold lead-ins."""
+  bullets: [String!]!
+  """AI-optimized product description."""
+  description: String!
+}
+
+type Competitor {
+  """Amazon product URL of the competitor."""
+  url: String!
+  """Product title of the competitor listing."""
+  title: String!
+  """Short snippet or summary of the competitor product."""
+  snippet: String!
+  """Search result rank position."""
+  rank: Int!
+  """Relevance score from 0-100 based on product profile matching."""
+  relevanceScore: Float!
+  """Explanation of why this competitor was accepted or rejected."""
+  relevanceReason: String!
+  """Whether this competitor was accepted for optimization reference."""
+  accepted: Boolean!
+}
+
+type ChangeReport {
+  """2-3 sentence summary of all changes made."""
+  summary: String!
+  """Detailed list of individual changes with rationale."""
+  changes: [ChangeEntry!]!
+}
+
+type ChangeEntry {
+  """Which listing element was changed (title, bullet_1, description, etc.)."""
+  element: String!
+  """Description of the change made."""
+  change: String!
+  """Reasoning behind the change."""
+  reason: String!
+  """Evidence source: seller_listing, accepted_competitors, or product_profile."""
+  evidence: String!
+}
+
+type RunEvent {
+  """Event type identifier (e.g., listing.extracted, competitor.accepted)."""
+  event: String!
+  """Event payload as JSON string."""
+  data: String
+  """Unix timestamp of when the event occurred."""
+  timestamp: Float!
+}

@@ -1,0 +1,40 @@
+# WunderGraph Cosmo Router Configuration
+# Configures the federated GraphQL gateway for ListingAI
+
+version: "1"
+
+graph:
+  token: "${GRAPH_API_TOKEN}"
+
+listen_addr: "localhost:3002"
+
+cors:
+  allow_origins:
+    - "http://localhost:3000"
+    - "http://localhost:3001"
+  allow_methods:
+    - "GET"
+    - "POST"
+    - "OPTIONS"
+  allow_headers:
+    - "Content-Type"
+    - "Authorization"
+    - "X-Request-ID"
+  allow_credentials: true
+
+traffic_shaping:
+  all:
+    request_timeout: "60s"
+    retry:
+      enabled: true
+      max_attempts: 3
+      interval: "500ms"
+
+telemetry:
+  service_name: "listingai-router"
+  tracing:
+    enabled: false
+  metrics:
+    prometheus:
+      enabled: true
+      path: "/metrics"
